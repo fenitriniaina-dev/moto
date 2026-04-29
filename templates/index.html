@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOTO PLAYLIST - Catalogue de motos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* Layout avec sidebar */
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-header p {
+            font-size: 0.8em;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ccc;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(102, 126, 234, 0.2);
+            border-left-color: #667eea;
+            color: white;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2em;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2em;
+            color: #333;
+        }
+
+        /* Search Section */
+        .search-section {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            max-width: 500px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-bar button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        /* Suggestions */
+        .suggestions-section {
+            margin-bottom: 40px;
+        }
+
+        .suggestions-section h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .suggestion-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .suggestion-card:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Moto Cards */
+        .motos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .moto-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .moto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .moto-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .moto-info {
+            padding: 20px;
+        }
+
+        .moto-info h3 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .moto-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .prix {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .likes-vues {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+
+        .likes-vues span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .likes-vues i {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .likes-vues i:hover {
+            transform: scale(1.1);
+        }
+
+        .fa-heart {
+            color: #ff4757;
+        }
+
+        .moto-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-details, .btn-essai {
+            flex: 1;
+            padding: 10px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .btn-details {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-essai {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-details:hover, .btn-essai:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            cursor: pointer;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-delete {
+            background: #ff4757;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 1001;
+                background: #667eea;
+                color: white;
+                padding: 10px;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .menu-toggle {
+                display: none;
+            }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>🏍️ MOTO PLAYLIST</h2>
+                <p>Votre catalogue moto</p>
+            </div>
+            <div class="nav-menu">
+                <div class="nav-item active" data-page="accueil">
+                    <i class="fas fa-home"></i>
+                    <span>Accueil</span>
+                </div>
+                <div class="nav-item" data-page="suggestions">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Suggestions</span>
+                </div>
+                <div class="nav-item" data-page="admin">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Admin</span>
+                </div>
+                <div class="nav-item" data-page="favoris">
+                    <i class="fas fa-heart"></i>
+                    <span>Mes favoris</span>
+                </div>
+                <div class="nav-item" data-page="stats">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Statistiques</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            
+            <div class="container">
+                <!-- Page Accueil -->
+                <div id="page-accueil">
+                    <div class="page-header">
+                        <h1>🏍️ Catalogue Moto</h1>
+                    </div>
+
+                    <!-- Barre de recherche -->
+                    <div class="search-section">
+                        <div class="search-bar">
+                            <input type="text" id="searchInput" placeholder="Rechercher une moto...">
+                            <button id="searchBtn">🔍 Rechercher</button>
+                        </div>
+                        <div id="searchResult" style="margin-top: 10px;"></div>
+                    </div>
+
+                    <!-- Statistiques -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="volume">0</div>
+                            <div class="stat-label">📊 Volume</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="motoDisponibles">0</div>
+                            <div class="stat-label">🏍️ Moto disponibles</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="marques">0</div>
+                            <div class="stat-label">🏷️ Marques</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="favoris">0</div>
+                            <div class="stat-label">❤️ Total likes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="casusVus">0</div>
+                            <div class="stat-label">👁️ Total vues</div>
+                        </div>
+                    </div>
+
+                    <!-- Suggestions -->
+                    <div class="suggestions-section" id="suggestionsSection">
+                        <h2>Suggestions pour vous <span style="font-size:0.8em;color:#999;">— basé sur YZF-R1</span></h2>
+                        <div class="suggestions-grid" id="suggestions"></div>
+                    </div>
+
+                    <!-- Filtres -->
+                    <div class="filters">
+                        <button class="filter-btn active" data-categorie="Toutes catégories">Toutes catégories</button>
+                        <button class="filter-btn" data-categorie="Sportive">🏁 Sportive</button>
+                        <button class="filter-btn" data-categorie="Roadster">⚡ Roadster</button>
+                        <button class="filter-btn" data-categorie="Trail">🏔️ Trail</button>
+                    </div>
+
+                    <!-- Liste des motos -->
+                    <div id="motosContainer" class="motos-grid"></div>
+                </div>
+
+                <!-- Page Admin (CRUD) -->
+                <div id="page-admin" style="display: none;">
+                    <div class="page-header">
+                        <h1>👑 Administration</h1>
+                        <button class="btn-details" onclick="showAddModal()" style="margin-top: 15px;">➕ Ajouter une moto</button>
+                    </div>
+                    <div id="adminMotosContainer" class="motos-grid"></div>
+                </div>
+
+                <!-- Page Suggestions -->
+                <div id="page-suggestions" style="display: none;">
+                    <div class="page-header">
+                        <h1>💡 Suggestions personnalisées</h1>
+                    </div>
+                    <div class="suggestions-grid" id="suggestionsPage"></div>
+                </div>
+
+                <!-- Page Favoris -->
+                <div id="page-favoris" style="display: none;">
+                    <div class="page-header">
+                        <h1>❤️ Mes motos favorites</h1>
+                    </div>
+                    <div id="favorisContainer" class="motos-grid"></div>
+                </div>
+
+                <!-- Page Stats -->
+                <div id="page-stats" style="display: none;">
+                    <div class="page-header">
+                        <h1>📊 Statistiques détaillées</h1>
+                    </div>
+                    <div class="stats-grid" id="detailStats"></div>
+                    <h3 style="margin-top: 30px;">🏍️ Top 3 des motos les plus aimées</h3>
+                    <div id="topLikes" class="motos-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour les détails -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Détails de la moto</h2>
+                <span class="close-modal" onclick="closeModal('detailsModal')">&times;</span>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal pour l'admin CRUD -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="adminModalTitle">Ajouter une moto</h2>
+                <span class="close-modal" onclick="closeModal('adminModal')">&times;</span>
+            </div>
+            <form id="motoForm">
+                <input type="hidden" id="motoId">
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" id="formNom" required>
+                </div>
+                <div class="form-group">
+                    <label>Marque</label>
+                    <input type="text" id="formMarque" required>
+                </div>
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <select id="formCategorie">
+                        <option>Sportive</option>
+                        <option>Roadster</option>
+                        <option>Trail</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Cylindrée</label>
+                    <input type="text" id="formCylindree" required>
+                </div>
+                <div class="form-group">
+                    <label>Prix (€)</label>
+                    <input type="number" id="formPrix" required>
+                </div>
+                <div class="form-group">
+                    <label>URL Image</label>
+                    <input type="text" id="formImage">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="formDescription" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 'accueil';
+        let favoris = JSON.parse(localStorage.getItem('motoFavoris') || '[]');
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                const page = item.dataset.page;
+                currentPage = page;
+                
+                // Cacher toutes les pages
+                document.getElementById('page-accueil').style.display = 'none';
+                document.getElementById('page-admin').style.display = 'none';
+                document.getElementById('page-suggestions').style.display = 'none';
+                document.getElementById('page-favoris').style.display = 'none';
+                document.getElementById('page-stats').style.display = 'none';
+                
+                // Afficher la page sélectionnée
+                if (page === 'accueil') {
+                    document.getElementById('page-accueil').style.display = 'block';
+                    loadMotos();
+                } else if (page === 'admin') {
+                    document.getElementById('page-admin').style.display = 'block';
+                    loadAdminMotos();
+                } else if (page === 'suggestions') {
+                    document.getElementById('page-suggestions').style.display = 'block';
+                    loadSuggestionsPage();
+                } else if (page === 'favoris') {
+                    document.getElementById('page-favoris').style.display = 'block';
+                    loadFavoris();
+                } else if (page === 'stats') {
+                    document.getElementById('page-stats').style.display = 'block';
+                    loadDetailStats();
+                }
+            });
+        });
+
+        // Menu toggle pour mobile
+        document.getElementById('menuToggle')?.addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        // Charger les statistiques
+        async function loadStats() {
+            const response = await fetch('/api/stats');
+            const stats = await response.json();
+            document.getElementById('volume').textContent = stats.volume;
+            document.getElementById('motoDisponibles').textContent = stats.moto_disponibles;
+            document.getElementById('marques').textContent = stats.marques;
+            document.getElementById('favoris').textContent = stats.favoris;
+            document.getElementById('casusVus').textContent = stats.casus_vus;
+        }
+
+        // Charger les suggestions
+        async function loadSuggestions() {
+            const response = await fetch('/api/suggestions');
+            const suggestions = await response.json();
+            const container = document.getElementById('suggestions');
+            container.innerHTML = suggestions.map(s => `
+                <div class="suggestion-card" onclick="searchSuggestion('${s.nom}')">
+                    <strong>${s.nom}</strong><br>
+                    ${s.marque}
+                </div>
+            `).join('');
+        }
+
+        function searchSuggestion(nom) {
+            document.getElementById('searchInput').value = nom;
+            searchMoto();
+        }
+
+        // Charger les motos
+        async function loadMotos() {
+            let url = '/api/motos';
+            const response = await fetch(url);
+            const motos = await response.json();
+            displayMotos(motos, 'motosContainer');
+        }
+
+        async function loadAdminMotos() {
+            const response = await fetch('/api/motos');
+            const motos = await response.json();
+            displayAdminMotos(motos);
+        }
+
+        function displayAdminMotos(motos) {
+            const container = document.getElementById('adminMotosContainer');
+            container.innerHTML = motos.map(moto => `
+                <div class="moto-card">
+                    <img src="${moto.image}" class="moto-image" onerror="this.src='https://via.placeholder.com/400x300?text=${moto.nom}'">
+                    <div class="moto-info">
+                        <h3>${moto.nom} ${moto.marque}</h3>
+                        <div class="moto-details">
+                            <span>${moto.cylindree}</span>
+                            <span class="prix">${moto.prix.toLocaleString()} €</span>
+                        </div>
+                        <div class="moto-actions">
+                            <button class="btn-details" onclick="editMoto(${moto.id})">✏️ Modifier</button>
+                            <button class="btn-delete" onclick="deleteMoto(${moto.id})">🗑️ Supprimer</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayMotos(motos, containerId) {
+            const container = document.getElementById(containerId);
+            if (motos.length === 0) {
+                container.innerHTML = '<div class="no-results">Aucune moto trouvée</div>';
+                return;
+            }
+            container.innerHTML = motos.map(moto => `
+                <div class="moto-card">
+                    <img src="${moto.image}" class="moto-image" onerror="this.src='https://via.placeholder.com/400x300?text=${moto.nom}'">
+                    <div class="moto-info">
+                        <h3>${moto.nom} ${moto.marque}</h3>
+                        <div class="moto-details">
+                            <span>${moto.cylindree}</span>
+                            <span class="prix">${moto.prix.toLocaleString()} €</span>
+                        </div>
+                        <div class="likes-vues">
+                            <span><i class="fas fa-heart like-btn" onclick="likeMoto(${moto.id}, event)"></i> ${moto.likes}</span>
+                            <span><i class="fas fa-eye"></i> ${moto.vues}</span>
+                            <span><i class="fas fa-star favorite-btn" onclick="toggleFavorite(${moto.id}, '${moto.nom}', event)" style="color: ${favoris.includes(moto.id) ? '#ff4757' : '#ccc'}; cursor: pointer;"></i></span>
+                        </div>
+                        <div class="moto-actions">
+                            <button class="btn-details" onclick="showDetails(${moto.id})">📝 Détails</button>
+                            <button class="btn-essai" onclick="startEssai('${moto.nom}')">🏍️ Essai virtuel</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function likeMoto(id, event) {
+            event.stopPropagation();
+            const response = await fetch(`/api/motos/${id}/like`, { method: 'POST' });
+            const data = await response.json();
+            if (event.target.parentElement) {
+                event.target.parentElement.innerHTML = `<i class="fas fa-heart like-btn" onclick="likeMoto(${id}, event)"></i> ${data.likes}`;
+            }
+            loadStats();
+        }
+
+        function toggleFavorite(id, nom, event) {
+            event.stopPropagation();
+            if (favoris.includes(id)) {
+                favoris = favoris.filter(f => f !== id);
+                showSearchResult(`❌ "${nom}" retiré des favoris`, 'error');
+            } else {
+                favoris.push(id);
+                showSearchResult(`❤️ "${nom}" ajouté aux favoris !`, 'success');
+            }
+            localStorage.setItem('motoFavoris', JSON.stringify(favoris));
+            if (event.target) {
+                event.target.style.color = favoris.includes(id) ? '#ff4757' : '#ccc';
+            }
+        }
+
+        async function loadFavoris() {
+            const response = await fetch('/api/motos');
+            const allMotos = await response.json();
+            const favMotos = allMotos.filter(m => favoris.includes(m.id));
+            displayMotos(favMotos, 'favorisContainer');
+        }
+
+        async function showDetails(id) {
+            const response = await fetch(`/api/motos/${id}`);
+            const moto = await response.json();
+            document.getElementById('modalTitle').innerHTML = `${moto.nom} ${moto.marque}`;
+            document.getElementById('modalBody').innerHTML = `
+                <img src="${moto.image}" style="width:100%; border-radius:10px; margin-bottom:15px;">
+                <p><strong>📝 Description:</strong></p>
+                <p>${moto.description || 'Aucune description disponible'}</p>
+                <p><strong>🔧 Cylindrée:</strong> ${moto.cylindree}</p>
+                <p><strong>💰 Prix:</strong> ${moto.prix.toLocaleString()} €</p>
+                <p><strong>❤️ Likes:</strong> ${moto.likes}</p>
+                <p><strong>👁️ Vues:</strong> ${moto.vues}</p>
+            `;
+            document.getElementById('detailsModal').style.display = 'flex';
+            loadStats();
+        }
+
+        function startEssai(nom) {
+            alert(`🏍️ Lancement de l'essai virtuel pour la ${nom} !\n\n(Vous pourrez bientôt tester cette moto en réalité virtuelle)`);
+        }
+
+        // Admin CRUD
+        function showAddModal() {
+            document.getElementById('adminModalTitle').innerHTML = 'Ajouter une moto';
+            document.getElementById('motoForm').reset();
+            document.getElementById('motoId').value = '';
+            document.getElementById('adminModal').style.display = 'flex';
+        }
+
+        async function editMoto(id) {
+            const response = await fetch(`/api/motos/${id}`);
+            const moto = await response.json();
+            document.getElementById('adminModalTitle').innerHTML = 'Modifier la moto';
+            document.getElementById('motoId').value = moto.id;
+            document.getElementById('formNom').value = moto.nom;
+            document.getElementById('formMarque').value = moto.marque;
+            document.getElementById('formCategorie').value = moto.categorie;
+            document.getElementById('formCylindree').value = moto.cylindree;
+            document.getElementById('formPrix').value = moto.prix;
+            document.getElementById('formImage').value = moto.image;
+            document.getElementById('formDescription').value = moto.description;
+            document.getElementById('adminModal').style.display = 'flex';
+        }
+
+        async function deleteMoto(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette moto ?')) {
+                await fetch(`/api/motos/${id}`, { method: 'DELETE' });
+                loadAdminMotos();
+                loadMotos();
+                loadStats();
+                showSearchResult('✅ Moto supprimée avec succès', 'success');
+            }
+        }
+
+        document.getElementById('motoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('motoId').value;
+            const motoData = {
+                nom: document.getElementById('formNom').value,
+                marque: document.getElementById('formMarque').value,
+                categorie: document.getElementById('formCategorie').value,
+                cylindree: document.getElementById('formCylindree').value,
+                prix: parseInt(document.getElementById('formPrix').value),
+                image: document.getElementById('formImage').value || 'https://via.placeholder.com/400x300?text=Moto',
+                description: document.getElementById('formDescription').value
+            };
+            
+            if (id) {
+                await fetch(`/api/motos/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(motoData)
+                });
+                showSearchResult('✅ Moto modifiée avec succès', 'success');
+            } else {
+                await fetch('/api/motos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(motoData)
+                });
+                showSearchResult('✅ Moto ajoutée avec succès', 'success');
+            }
+            
+            closeModal('adminModal');
+            loadAdminMotos();
+            loadMotos();
+            loadStats();
+        });
+
+        async function loadSuggestionsPage() {
+            const response = await fetch('/api/suggestions');
+            const suggestions = await response.json();
+            const container = document.getElementById('suggestionsPage');
+            container.innerHTML = suggestions.map(s => `
+                <div class="suggestion-card" onclick="searchSuggestion('${s.nom}')">
+                    <strong>${s.nom}</strong><br>
+                    ${s.marque}<br>
+                    <small>Catégorie: ${s.categorie}</small>
+                </div>
+            `).join('');
+        }
+
+        async function loadDetailStats() {
+            const response = await fetch('/api/motos');
+            const motos = await response.json();
+            const stats = {
+                totalMotos: motos.length,
+                prixMoyen: Math.round(motos.reduce((sum, m) => sum + m.prix, 0) / motos.length),
+                totalLikes: motos.reduce((sum, m) => sum + m.likes, 0),
+                totalVues: motos.reduce((sum, m) => sum + m.vues, 0)
+            };
+            
+            document.getElementById('detailStats').innerHTML = `
+                <div class="stat-card"><div class="stat-value">${stats.totalMotos}</div><div>Motos totales</div></div>
+                <div class="stat-card"><div class="stat-value">${stats.prixMoyen.toLocaleString()} €</div><div>Prix moyen</div></div>
+                <div class="stat-card"><div class="stat-value">${stats.totalLikes}</div><div>Likes totaux</div></div>
+                <div class="stat-card"><div class="stat-value">${stats.totalVues}</div><div>Vues totales</div></div>
+            `;
+            
+            const topMotos = [...motos].sort((a, b) => b.likes - a.likes).slice(0, 3);
+            displayMotos(topMotos, 'topLikes');
+        }
+
+        async function searchMoto() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                loadMotos();
+                return;
+            }
+            const response = await fetch(`/api/motos?recherche=${encodeURIComponent(query)}`);
+            const motos = await response.json();
+            displayMotos(motos, 'motosContainer');
+        }
+
+        function showSearchResult(message, type) {
+            const resultDiv = document.getElementById('searchResult');
+            resultDiv.innerHTML = `<div style="background:${type === 'error' ? '#ff4757' : '#4caf50'}; color:white; padding:10px; border-radius:8px;">${message}</div>`;
+            setTimeout(() => { resultDiv.innerHTML = ''; }, 3000);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Filtres
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const categorie = btn.dataset.categorie;
+                const response = await fetch(`/api/motos?categorie=${encodeURIComponent(categorie)}`);
+                const motos = await response.json();
+                displayMotos(motos, 'motosContainer');
+            });
+        });
+
+        document.getElementById('searchBtn').addEventListener('click', searchMoto);
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchMoto();
+        });
+
+        // Initialisation
+        loadStats();
+        loadSuggestions();
+        loadMotos();
+    </script>
+</body>
+</html>

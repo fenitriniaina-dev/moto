@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ moto.modele }}{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <button class="btn-back" onclick="location.href='/'">← Retour</button>
+    
+    <div class="moto-detail">
+        <h1>{{ moto.modele }}</h1>
+        <p class="marque-detail">{{ moto.marque.nom }} - {{ moto.annee }}</p>
+        
+        <div class="specs-detail">
+            <div class="spec-card">
+                <span class="spec-icon">🔧</span>
+                <span class="spec-label">Cylindrée</span>
+                <span class="spec-value">{{ moto.cylindree }} cm³</span>
+            </div>
+            <div class="spec-card">
+                <span class="spec-icon">⚡</span>
+                <span class="spec-label">Puissance</span>
+                <span class="spec-value">{{ moto.puissance }} ch</span>
+            </div>
+            <div class="spec-card">
+                <span class="spec-icon">💰</span>
+                <span class="spec-label">Prix</span>
+                <span class="spec-value">{{ moto.prix }} €</span>
+            </div>
+            <div class="spec-card">
+                <span class="spec-icon">⏱️</span>
+                <span class="spec-label">Essai</span>
+                <span class="spec-value">{{ moto.duree_essai }}</span>
+            </div>
+        </div>
+        
+        <div class="description">
+            <h3>Description</h3>
+            <p>{{ moto.description }}</p>
+        </div>
+        
+        <div class="actions">
+            <button class="btn-like-detail" onclick="window.open('https://www.youtube.com/results?search_query={{ moto.modele }}+moto+test+review', '_blank')">
+                🎬 Regarder l'essai vidéo
+            </button>
+            <button class="btn-compare" onclick="alert('Comparaison ajoutée!')">
+                📊 Comparer
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
